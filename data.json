@@ -1,0 +1,68 @@
+[
+  {
+    "_id": {
+      "$oid": "69daf3e77e91f6cdd4cc07a0"
+    },
+    "sensorId": "ESP32_01",
+    "movimiento": 1,
+    "ubicacion": "Sala",
+    "fecha": {
+      "$date": "2026-04-12T01:22:47.874Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69daf3ef7e91f6cdd4cc07a1"
+    },
+    "sensorId": "ESP32_01",
+    "movimiento": 1,
+    "ubicacion": "Sala",
+    "fecha": {
+      "$date": "2026-04-12T01:22:55.699Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69daf4d47e91f6cdd4cc07a2"
+    },
+    "sensorId": "ESP32_01",
+    "movimiento": 1,
+    "ubicacion": "Sala",
+    "fecha": {
+      "$date": "2026-04-12T01:26:44.020Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69daf4e37e91f6cdd4cc07a3"
+    },
+    "sensorId": "ESP32_01",
+    "movimiento": 1,
+    "ubicacion": "Sala",
+    "fecha": {
+      "$date": "2026-04-12T01:26:59.306Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69daf4ec7e91f6cdd4cc07a4"
+    },
+    "sensorId": "ESP32_01",
+    "movimiento": 1,
+    "ubicacion": "Sala",
+    "fecha": {
+      "$date": "2026-04-12T01:27:08.244Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "69daf5267e91f6cdd4cc07a5"
+    },
+    "sensorId": "ESP32_01",
+    "movimiento": 1,
+    "ubicacion": "Sala",
+    "fecha": {
+      "$date": "2026-04-12T01:28:06.719Z"
+    }
+  }
+]

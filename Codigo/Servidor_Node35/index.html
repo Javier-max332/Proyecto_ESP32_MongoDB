@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Sensor de Movimiento</title>
+
+    <style>
+        /* =========================================
+           ESTILOS GENERALES (CSS)
+           ========================================= */
+        
+        body {
+            font-family: Arial, sans-serif; /* sans-serif de respaldo por buena práctica */
+            text-align: center;
+            background: #f4f4f4; /* Color de fondo gris claro */
+        }
+
+        /* Contenedor principal de los datos */
+        table {
+            margin: auto; /* Centra la tabla horizontalmente en la pantalla */
+            border-collapse: collapse; /* Elimina el espacio doble entre los bordes de las celdas */
+            width: 70%; /* La tabla ocupará el 70% del ancho de la pantalla */
+        }
+
+        /* Estilos compartidos para encabezados y celdas normales */
+        th, td {
+            border: 1px solid black;
+            padding: 10px; /* Espacio interno para que el texto no toque el borde */
+        }
+
+        /* Estilos específicos para la fila de encabezado */
+        th {
+            background: #333; /* Color de fondo gris oscuro/negro */
+            color: white; /* Texto en color blanco para contrastar */
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <h1>Movimientos Detectados</h1>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Sensor</th>
+                <th>Movimiento</th>
+                <th>Ubicación</th>
+                <th>Fecha</th>
+            </tr>
+        </thead>
+        
+        <tbody id="tabla"></tbody>
+    </table>
+
+    <script>
+        /**
+         * =========================================
+         * LÓGICA DE LA INTERFAZ (JavaScript)
+         * =========================================
+         */
+
+        /**
+         * Realiza una petición al backend para obtener los datos
+         * y dibuja las filas correspondientes en la tabla HTML.
+         * @async
+         * @function cargarDatos
+         */
+        async function cargarDatos() {
+            // 1. Llama a la ruta GET de tu API construida en Node.js
+            const respuesta = await fetch("/api/movimientos");
+            
+            // 2. Convierte la respuesta del servidor a un formato manejable (JSON)
+            const datos = await respuesta.json();
+
+            // 3. Obtiene la referencia al cuerpo de la tabla en el HTML
+            const tabla = document.getElementById("tabla");
+
+            // 4. Limpia la tabla antes de insertar nuevos datos para evitar duplicados
+            tabla.innerHTML = "";
+
+            // 5. Recorre el arreglo de datos devuelto por la base de datos
+            datos.forEach(d => {
+                // Inyecta una nueva fila (<tr>) por cada registro encontrado
+                tabla.innerHTML += `
+                    <tr>
+                        <td>${d.sensorId}</td>
+                        <td>${d.movimiento}</td>
+                        <td>${d.ubicacion}</td>
+                        <td>${new Date(d.fecha).toLocaleString()}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Ejecuta la función por primera vez para cargar los datos en cuanto se abre la página
+        cargarDatos();
+
+        // Configura un temporizador para repetir la función 'cargarDatos' cada 3000 milisegundos (3 segundos)
+        // Esto crea el efecto de actualización "en tiempo real"
+        setInterval(cargarDatos, 3000);
+
+    </script>
+
+</body>
+</html>
