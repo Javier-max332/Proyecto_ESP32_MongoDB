@@ -1,69 +1,83 @@
-#include <WiFi.h>
-#include <HTTPClient.h>
-#include <DHT.h>
+/* * Proyecto: Detector de Movimiento con ESP32 y API REST  
+ * Descripción: Detecta movimiento mediante un sensor PIR y envía los datos  
+ * a un servidor mediante una petición HTTP POST en formato JSON.  
+ */  
 
-#define DHTPIN 4
-#define DHTTYPE DHT11
+#include <WiFi.h>       // Librería para gestionar la conexión WiFi  
+#include <HTTPClient.h> // Librería para realizar peticiones HTTP (GET, POST, etc.)  
 
-DHT dht(DHTPIN, DHTTYPE);
+// --- Configuración de Red --- 
+const char* ssid = "rilabsoft";      // Nombre de tu red WiFi 
+const char* password = "campusjalpa";    // Contraseña de tu red WiFi   
 
-const char* ssid = "rilabsoft";
-const char* password = "campusjalpa";
+// --- Configuración del Servidor ---  
+// Dirección IP y puerto donde corre tu API (Node.js, Python, etc.) 
+const char* serverUrl = "http://10.10.1.199:3000/api/movimiento";   
 
-String serverName = "http://10.10.14.162:3000/api/lecturas";
+// --- Configuración de Hardware ---  
+int pirPin = 27; // Pin GPIO donde está conectado el OUT del sensor PIR  
 
-void setup() {
+void setup() {  
+  // Inicializa la comunicación serial a 115200 baudios para ver mensajes en el monitor  
+  Serial.begin(115200);  
+  
+  // Configura el pin del sensor PIR como entrada de datos   
+  pinMode(pirPin, INPUT);  
 
-  Serial.begin(115200);
+  // Inicia el proceso de conexión al WiFi  
+  WiFi.begin(ssid, password);  
+  Serial.print("Conectando WiFi");  
 
-  WiFi.begin(ssid, password);
+  // Bucle de espera: no avanza hasta que la conexión sea exitosa   
+  while (WiFi.status() != WL_CONNECTED) {     
+    delay(500);  
+    Serial.print(".");  
+  }  
 
-  Serial.print("Conectando");
+  // Confirmación de conexión exitosa  
+  Serial.println("\nConectado!");  
+}  
 
-  while (WiFi.status() != WL_CONNECTED) {
-    delay(500);
-    Serial.print(".");
-  }
+void loop() {  
+  // Lee el estado del sensor PIR (HIGH si detecta calor/movimiento, LOW si no)   
+  int movimiento = digitalRead(pirPin);  
 
-  Serial.println("");
-  Serial.println("WiFi conectado");
-  Serial.println(WiFi.localIP());
+  // --- Lógica de detección ---   
+  if (movimiento == HIGH) {  
+    Serial.println("Movimiento detectado");  
 
-  dht.begin();
-}
+    // Verifica que el WiFi siga conectado antes de intentar enviar datos     
+    if (WiFi.status() == WL_CONNECTED) {  
+      HTTPClient http;  
 
-void loop() {
+      // Configura la URL de destino       
+      http.begin(serverUrl);  
 
-  if (WiFi.status() == WL_CONNECTED) {
+      // Define que el contenido que vamos a enviar es un objeto JSON       
+      http.addHeader("Content-Type", "application/json");   
+      
+      // Construye la cadena JSON manualmente con los datos del sensor  
+      // Nota: Las comillas internas se escapan con barra invertida (\")  
+      String json = "{\"sensorId\":\"ESP32_01\",\"movimiento\":1,\"ubicacion\":\"Sala\"}";   
+      
+      // Realiza la petición POST enviando el JSON y captura el código de respuesta     
+      int httpResponseCode = http.POST(json);  
 
-    float temperatura = dht.readTemperature();
-    float humedad = dht.readHumidity();
+      // Imprime el resultado del servidor (Ej: 200 si fue exitoso, 404 si no encontró la ruta)  
+      Serial.print("Codigo de respuesta HTTP: ");  
+      Serial.println(httpResponseCode);  
 
-    if (isnan(temperatura) || isnan(humedad)) {
-      Serial.println("Error leyendo sensor");
-      return;
-    }
+      // Finaliza la conexión HTTP para liberar recursos       
+      http.end();  
+    } else {  
+      Serial.println("Error: WiFi desconectado.");  
+    }  
 
-    HTTPClient http;
+    // Pausa de 5 segundos tras detectar movimiento para evitar saturar el servidor  
+    // y dar tiempo al sensor PIR para estabilizarse.     
+    delay(5000);  
+  }  
 
-    http.begin(serverName);
-    http.addHeader("Content-Type", "application/json");
-
-    String json = "{";
-    json += "\"sensorId\":\"Javier\",";
-    json += "\"temperatura\":" + String(temperatura) + ",";
-    json += "\"humedad\":" + String(humedad) + ",";
-    json += "\"ubicacion\":\"Laboratorio IoT\"";
-    json += "}";
-
-    Serial.println(json);
-    int httpResponseCode = http.POST(json);
-
-    Serial.print("Código HTTP: ");
-    Serial.println(httpResponseCode);
-
-    http.end();
-  }
-
-  delay(10000);
+  // Si no hay movimiento (movimiento == LOW), el loop vuelve a empezar    
+  // instantáneamente sin hacer nada.  
 }
